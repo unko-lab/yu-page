@@ -72,19 +72,33 @@
     }
   });
 
-  // 最初のクリック・タップ・キー操作で音を出し、全画面にする
+  // クリック・タップ・キー操作で音を出し、全画面にし、止まっていたら再開する
   function enableSound() {
+    if (v.ended) return;
     v.muted = false;
     v.volume = 1;
     if (!document.fullscreenElement && v.requestFullscreen) {
       v.requestFullscreen().catch(() => {});
     }
-    if (v.paused && !v.ended) {
+    if (v.paused) {
       v.play().catch(() => {});
     }
   }
   document.addEventListener('pointerdown', enableSound);
   document.addEventListener('keydown', enableSound);
+  v.addEventListener('click', enableSound);
+
+  // タブ移動などで止まったら、戻ってきたときに自動で再開する
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && !v.ended && v.paused) {
+      v.play().catch(() => {});
+    }
+  });
+  window.addEventListener('focus', () => {
+    if (!v.ended && v.paused) {
+      v.play().catch(() => {});
+    }
+  });
 
   v.play().catch(() => {});
   const el = document.documentElement;

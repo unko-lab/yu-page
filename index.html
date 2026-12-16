@@ -5,16 +5,78 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>yu.cmd.page</title>
 <style>
-body{font-family:sans-serif;display:flex;align-items:center;justify-content:center;min-height:100vh;margin:0;background:#fdf6f0;color:#333}
-main{text-align:center;padding:2rem}
-h1{font-size:2rem;margin:0 0 .5rem}
-p{color:#777}
+  html, body {
+    margin: 0;
+    height: 100%;
+    overflow: hidden;
+    font-family: sans-serif;
+  }
+  body {
+    background: linear-gradient(135deg,
+      hsl(0, 80%, 88%), hsl(45, 90%, 88%), hsl(90, 70%, 88%),
+      hsl(160, 70%, 88%), hsl(210, 85%, 88%), hsl(270, 80%, 88%),
+      hsl(330, 85%, 88%), hsl(0, 80%, 88%));
+    background-size: 400% 400%;
+    animation: gaming 12s ease infinite;
+  }
+  @keyframes gaming {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+  #wrap {
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  video {
+    max-width: 100vw;
+    max-height: 100vh;
+    width: auto;
+    height: auto;
+  }
+  #done {
+    display: none;
+    text-align: center;
+    color: #333;
+  }
+  #done h1 {
+    font-size: 2rem;
+    margin: 0;
+  }
 </style>
 </head>
 <body>
-<main>
-<h1>yuのページ</h1>
-<p>yu.cmd.page は取得済みです。</p>
-</main>
+<div id="wrap">
+  <video id="v" src="video.mp4" autoplay muted playsinline></video>
+  <div id="done"><h1>yu.cmd.pageは取得済みです！</h1></div>
+</div>
+<script>
+  const v = document.getElementById('v');
+  const done = document.getElementById('done');
+
+  function showDone() {
+    v.style.display = 'none';
+    done.style.display = 'block';
+    if (document.fullscreenElement) {
+      document.exitFullscreen().catch(() => {});
+    }
+  }
+
+  v.addEventListener('ended', showDone);
+  v.addEventListener('error', showDone);
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement && !v.ended && v.currentTime > 0) {
+      showDone();
+    }
+  });
+
+  v.play().catch(() => {});
+  const el = document.documentElement;
+  if (el.requestFullscreen) {
+    el.requestFullscreen().catch(() => {});
+  }
+</script>
 </body>
 </html>

@@ -59,27 +59,16 @@
   function showDone() {
     v.style.display = 'none';
     done.style.display = 'block';
-    if (document.fullscreenElement) {
-      document.exitFullscreen().catch(() => {});
-    }
   }
 
   v.addEventListener('ended', showDone);
   v.addEventListener('error', showDone);
-  document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && !v.ended && v.currentTime > 0) {
-      showDone();
-    }
-  });
 
-  // クリック・タップ・キー操作で音を出し、全画面にし、止まっていたら再開する
+  // クリック・タップ・キー操作で音を出し、止まっていたら再開する
   function enableSound() {
     if (v.ended) return;
     v.muted = false;
     v.volume = 1;
-    if (!document.fullscreenElement && v.requestFullscreen) {
-      v.requestFullscreen().catch(() => {});
-    }
     if (v.paused) {
       v.play().catch(() => {});
     }
@@ -101,10 +90,6 @@
   });
 
   v.play().catch(() => {});
-  const el = document.documentElement;
-  if (el.requestFullscreen) {
-    el.requestFullscreen().catch(() => {});
-  }
 </script>
 </body>
 </html>

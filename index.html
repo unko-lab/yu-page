@@ -45,19 +45,33 @@
     font-size: 2rem;
     margin: 0;
   }
+  #start {
+    display: none;
+    font-size: 1.5rem;
+    padding: 1rem 2rem;
+    border: none;
+    border-radius: 999px;
+    background: rgba(255,255,255,.8);
+    color: #333;
+    cursor: pointer;
+  }
 </style>
 </head>
 <body>
 <div id="wrap">
-  <video id="v" src="video.mp4" autoplay muted playsinline></video>
+  <video id="v" src="video.mp4" playsinline preload="auto"></video>
+  <button id="start">▶ 再生</button>
   <div id="done"><h1>yu.cmd.pageは取得済みです！</h1></div>
 </div>
 <script>
   const v = document.getElementById('v');
   const done = document.getElementById('done');
+  const startBtn = document.getElementById('start');
+  let started = false;
 
   function showDone() {
     v.style.display = 'none';
+    startBtn.style.display = 'none';
     done.style.display = 'block';
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
@@ -67,16 +81,40 @@
   v.addEventListener('ended', showDone);
   v.addEventListener('error', showDone);
   document.addEventListener('fullscreenchange', () => {
-    if (!document.fullscreenElement && !v.ended && v.currentTime > 0) {
+    if (!document.fullscreenElement && started && !v.ended && v.currentTime > 0) {
       showDone();
     }
   });
 
-  v.play().catch(() => {});
-  const el = document.documentElement;
-  if (el.requestFullscreen) {
-    el.requestFullscreen().catch(() => {});
+  async function start() {
+    startBtn.style.display = 'none';
+    v.style.display = '';
+    v.muted = false;
+    v.volume = 1;
+    // まず強制的に全画面にしてから再生する
+    try {
+      if (v.requestFullscreen) {
+        await v.requestFullscreen();
+      } else if (document.documentElement.requestFullscreen) {
+        await document.documentElement.requestFullscreen();
+      }
+    } catch (e) {}
+    started = true;
+    try {
+      await v.play();
+    } catch (e) {
+      // 音あり自動再生がブラウザに止められたら、ボタンで開始できるようにする
+      started = false;
+      v.style.display = 'none';
+      startBtn.style.display = 'block';
+      if (document.fullscreenElement) {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
   }
+
+  startBtn.addEventListener('click', start);
+  start();
 </script>
 </body>
 </html>
